@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8" />
+<title>Contas a Pagar</title>
+<style>
+    /* Reset básico */
+    * {
+        box-sizing: border-box;
+    }
+
+    body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        background: #f5f7fa;
+        margin: 0;
+        padding: 20px;
+        color: #333;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+
+    h2 {
+        margin: 30px 0 10px;
+        font-weight: 700;
+        color: #2c3e50;
+        text-align: center;
+        letter-spacing: 1px;
+        text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+    }
+
+    table {
+        width: 90%;
+        max-width: 900px;
+        border-collapse: separate;
+        border-spacing: 0;
+        margin: 0 auto 40px;
+        background: #fff;
+        border-radius: 12px;
+        box-shadow: 0 10px 20px rgba(0,0,0,0.07);
+        overflow: hidden;
+        transition: box-shadow 0.3s ease;
+    }
+
+    table:hover {
+        box-shadow: 0 14px 28px rgba(0,0,0,0.12);
+    }
+
+    th, td {
+        padding: 14px 24px;
+        text-align: center;
+        border-bottom: 1px solid #eee;
+        font-weight: 500;
+    }
+
+    th {
+        background-color: #4a90e2;
+        color: #fff;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+
+    tr:last-child td {
+        border-bottom: none;
+    }
+
+    tr {
+        transition: background-color 0.25s ease;
+    }
+
+    tr:hover {
+        background-color: #f1f9ff;
+    }
+
+    input[type="checkbox"] {
+        cursor: pointer;
+        width: 20px;
+        height: 20px;
+        transition: transform 0.2s ease;
+    }
+
+    input[type="checkbox"]:hover {
+        transform: scale(1.2);
+    }
+
+    #btnCalcular {
+        background-color: #4a90e2;
+        border: none;
+        color: white;
+        padding: 16px 36px;
+        font-size: 1.1em;
+        border-radius: 30px;
+        cursor: pointer;
+        transition: background-color 0.3s ease, box-shadow 0.3s ease;
+        box-shadow: 0 6px 12px rgba(74,144,226,0.3);
+        margin-bottom: 30px;
+        font-weight: 600;
+    }
+
+    #btnCalcular:hover {
+        background-color: #357abd;
+        box-shadow: 0 8px 16px rgba(53,122,189,0.5);
+    }
+
+    #resultado {
+        font-size: 1.3em;
+        font-weight: 600;
+        color: #2c3e50;
+        min-height: 1.5em;
+        text-align: center;
+        margin-bottom: 40px;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        user-select: none;
+        text-shadow: 0 0 2px rgba(0,0,0,0.05);
+    }
+
+    /* Espaçamento entre os títulos */
+    .espaco {
+        height: 40px;
+    }
+
+    /* Ajuste para status pago */
+    .statusPago {
+        display: inline-block;
+        margin-left: 8px;
+        font-weight: 600;
+        font-size: 0.9em;
+        vertical-align: middle;
+        user-select: none;
+        padding: 3px 10px;
+        border-radius: 15px;
+        transition: background-color 0.3s ease, color 0.3s ease;
+        cursor: pointer;
+    }
+
+    .statusPago.sim {
+        background-color: #27ae60;
+        color: #e6fff4;
+    }
+
+    .statusPago.nao {
+        background-color: #c0392b;
+        color: #ffe6e6;
+    }
+
+    /* Responsividade simples */
+    @media(max-width: 600px){
+        table, th, td {
+            font-size: 0.85em;
+        }
+        #btnCalcular {
+            width: 90%;
+        }
+    }
+</style>
+</head>
+<body>
+    <h2>Carnes</h2>
+    <table id="tabelaPagar">
+        <thead>
+            <tr>
+                <th>Selecionar</th>
+                <th>ID</th>
+                <th>Descrição</th>
+                <th>Vencimento</th>
+                <th>Valor</th>
+                <th>Pago</th>
+            </tr>
+        </thead>
+        <tbody></tbody>
+    </table>
+
+    <div class="espaco"></div>
+
+    <h2>Contas</h2>
+    <table id="tabelaContas">
+        <thead>
+            <tr>
+                <th>Selecionar</th>
+                <th>ID</th>
+                <th>Descrição</th>
+                <th>Vencimento</th>
+                <th>Valor</th>
+                <th>Pago</th>
+            </tr>
+        </thead>
+        <tbody></tbody>
+    </table>
+
+    <button id="btnCalcular">Calcular Total</button>
+    <div id="resultado"></div>
+
+    <script>
+        const contas = [
+            { id: 1, descricao: "Casas Bahia", vencimento: "10/08/2025", valor: 84.43, pago: false },
+            { id: 2, descricao: "Vitton", vencimento: "10/08/2025", valor: 137.00, pago: false },
+            { id: 3, descricao: "Montreal", vencimento: "12/08/2025", valor: 90.00, pago: false },
+            { id: 4, descricao: "Internet", vencimento: "21/08/2025", valor: 89.90, pago: false },
+            { id: 5, descricao: "Àgua", vencimento: "12/08/2025", valor: 59.72, pago: false },
+            { id: 6, descricao: "Luz", vencimento: "23/08/2025", valor: 96.30, pago: false },
+        ];
+
+        const tbodyPagar = document.querySelector('#tabelaPagar tbody');
+        const tbodyContas = document.querySelector('#tabelaContas tbody');
+
+        const idsContas = [4, 5, 6];
+
+        function criarLinha(conta, index) {
+            return `
+                <tr data-index="${index}">
+                    <td><input type="checkbox" class="selecionar" data-valor="${conta.valor.toFixed(2)}" /></td>
+                    <td>${conta.id}</td>
+                    <td>${conta.descricao}</td>
+                    <td>${conta.vencimento}</td>
+                    <td>R$ ${conta.valor.toFixed(2)}</td>
+                    <td>
+                        <span class="statusPago ${conta.pago ? "sim" : "nao"}">
+                            ${conta.pago ? "Sim" : "Não"}
+                        </span>
+                    </td>
+                </tr>
+            `;
+        }
+
+        contas.forEach((conta, i) => {
+            const linha = criarLinha(conta, i);
+            if (idsContas.includes(conta.id)) {
+                tbodyContas.innerHTML += linha;
+            } else {
+                tbodyPagar.innerHTML += linha;
+            }
+        });
+
+        // Alterna "Sim" / "Não" ao clicar no statusPago
+        document.body.addEventListener('click', (event) => {
+            if (!event.target.classList.contains('statusPago')) return;
+
+            const span = event.target;
+            const tr = span.closest('tr');
+            const index = tr.getAttribute('data-index');
+
+            contas[index].pago = !contas[index].pago;
+
+            span.textContent = contas[index].pago ? "Sim" : "Não";
+            span.className = 'statusPago ' + (contas[index].pago ? 'sim' : 'nao');
+        });
+
+        const btnCalcular = document.getElementById('btnCalcular');
+        const resultado = document.getElementById('resultado');
+
+        btnCalcular.addEventListener('click', () => {
+            const checkboxes = document.querySelectorAll('input.selecionar:checked');
+            let total = 0;
+
+            checkboxes.forEach(cb => {
+                total += parseFloat(cb.getAttribute('data-valor'));
+            });
+
+            resultado.textContent = `Total selecionado: R$ ${total.toFixed(2)}`;
+
+            checkboxes.forEach(cb => cb.checked = false);
+        });
+    </script>
+</body>
+</html>
